@@ -1,0 +1,31 @@
+flowchart TD
+  Visit([Page visit]) --> CacheCheck{Cached + approved\nThemeProfile exists?}
+
+  CacheCheck -->|Yes, fingerprint matches| FastInject[Inject stylesheet\nat document_start]
+  FastInject --> Done([Done — no analysis cost])
+
+  CacheCheck -->|No or fingerprint stale| TierA
+
+  TierA[Tier A\nCSS variable remapping\nvia getComputedStyle on root] --> TierACheck{All required roles\nmapped at High confidence?}
+  TierACheck -->|Yes — sufficient| Proposal
+  TierACheck -->|No — gaps remain| TierB
+
+  TierB[Tier B\nPartial variable remapping\nfrom component stylesheets] --> TierBCheck{Gaps resolved?}
+  TierBCheck -->|Yes — sufficient| Proposal
+  TierBCheck -->|No — gaps remain| TierC
+
+  TierC[Tier C\nHeuristic selector rules\non semantic elements] --> Proposal
+
+  Proposal[Composite StyleSheet Proposal\nfrom tiers that ran] --> Preview[Apply as preview\nnon-committed]
+  Preview --> ApprovalFlow
+
+  subgraph ApprovalFlow["Approval Flow"]
+    direction TB
+    UserSees[User reviews preview] --> Decision{Decision}
+    Decision -->|Approve| Cache[Cache as active ThemeProfile\nUpdate SharedMappingLibrary]
+    Decision -->|Adjust| Picker[Node Picker\nclick-driven inspection]
+    Picker -->|Refinements applied| UserSees
+    Decision -->|Unresolvable| Fail[Mark ThemeProfile Unresolvable\nShow honest message]
+  end
+
+  Cache --> Done

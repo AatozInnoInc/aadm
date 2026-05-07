@@ -1,0 +1,26 @@
+flowchart TD
+  Input[Site CSS Variables\nfrom getComputedStyle on root\nand document.styleSheets] --> AutoMapper
+
+  subgraph AutoMapper["AutoMapper — Automated"]
+    P1[Pass 1\nName heuristics\nagainst alias dictionary] --> P1Result{Match\nfound?}
+    P1Result -->|Yes| High["Confidence: High\nAadmVariableRole assigned"]
+    P1Result -->|No| P2[Pass 2\nLuminance + usage\nanalysis on resolved value]
+    P2 --> P2Result{Single clear\ncandidate?}
+    P2Result -->|Yes| Medium["Confidence: Medium\nAadmVariableRole assigned"]
+    P2Result -->|No — multiple candidates| Ambiguous[AmbiguousMapping\nadded to proposal]
+  end
+
+  subgraph ManualMapper["ManualMapper — UX-driven"]
+    Ambiguous --> PickerPrompt[Node Picker activated\nfor ambiguous variables]
+    PickerPrompt --> Click[User clicks element]
+    Click --> Inspect[getComputedStyle\non clicked element]
+    Inspect --> InferResult{Role\ninferred?}
+    InferResult -->|Yes| Inferred["Confidence: Inferred\nAadmVariableRole assigned"]
+    InferResult -->|No| Swatch[User assigns role\nvia swatch control]
+    Swatch --> Manual["Confidence: Manual\nAadmVariableRole assigned"]
+  end
+
+  High --> Proposal[MappingProposal\nconfident set]
+  Medium --> Proposal
+  Inferred --> Proposal
+  Manual --> Proposal

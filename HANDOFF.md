@@ -1,0 +1,315 @@
+# Handoff
+
+This document is the authoritative starting point for any agent or contributor picking up work on Adaptive Dark Mode. It captures all design decisions made during the planning phase, the current domain model, open TODOs, and the expected project structure.
+
+Read this document fully before writing any code.
+
+---
+
+## Project Summary
+
+Adaptive Dark Mode is a Chrome extension (MV3) that applies dark mode to websites by remapping their existing CSS design systems, rather than fighting them. The core performance advantage comes from injecting a single stylesheet at `document_start` that overrides CSS custom properties at `:root` level — the site's own components then re-theme themselves automatically.
+
+The extension is educational in intent as well as functional. The codebase is designed to demonstrate solid DDD, CQRS, repository patterns, command/factory patterns, and thorough test coverage. Quality and clarity of design matter as much as working features.
+
+---
+
+## Locked Decisions
+
+These decisions are final and must not be revisited without explicit instruction.
+
+| Decision | Value |
+|---|---|
+| Browser target | Chrome-first (MV3). Firefox planned for later. |
+| Manifest version | MV3 |
+| Build tool | Vite + TypeScript |
+| Content script runtime | Vanilla TypeScript. No framework in the critical injection path. |
+| Popup UI | Lightweight — no heavy framework. Templated HTML or lit-html. |
+| CSS variable prefix | `--aadm-*` for all internal theme variables |
+| Theme attribute | `data-aadm-theme` on `:root` |
+| Storage | `chrome.storage.local` via repository classes only |
+| Background context | Service worker (MV3) |
+| Alarm API | `chrome.alarms` for daily fingerprint re-analysis |
+| Node picker trigger | Click only. No hover listeners. |
+| Node picker snapping | Semantic elements only (`main`, `article`, `section`, `header`, `nav`, `aside`, `footer`, `[role="main"]`) |
+| Glow layer | Opt-in per theme. One injected rule block. Driven by `--aadm-accent-glow` only. |
+| AI theme generation | TODO — deferred to v2. Backend proxy, API key never client-side. |
+| Lazy element scanning | TODO — deferred to v2 as opt-in feature. |
+| Cross-browser | Chrome first. Firefox after v1 ships. |
+| Marketplace | v2 feature. |
+
+---
+
+## CSS Variable Contract
+
+All themes must define the following `--aadm-*` variables. This is the internal theme contract.
+
+```css
+:root[data-aadm-theme="<theme-id>"] {
+  /* Surfaces */
+  --aadm-bg-base:        /* page/body background */
+  --aadm-bg-elevated:    /* cards, modals, sidebars */
+  --aadm-bg-sunken:      /* inputs, code blocks, wells */
+  --aadm-bg-overlay:     /* tooltips, dropdowns */
+
+  /* Text */
+  --aadm-text-primary:   /* body copy */
+  --aadm-text-secondary: /* captions, labels, muted */
+  --aadm-text-accent:    /* links, highlights */
+  --aadm-text-inverse:   /* text on accent backgrounds */
+
+  /* Borders */
+  --aadm-border-subtle:  /* dividers, hairlines */
+  --aadm-border-default: /* input borders, card edges */
+
+  /* Accents */
+  --aadm-accent-primary: /* primary buttons, focus rings */
+  --aadm-accent-glow:    /* neon glow color (used only when glowEnabled: true) */
+
+  /* Semantic */
+  --aadm-success:
+  --aadm-warning:
+  --aadm-error:
+}
+```
+
+### Synthwave '84 — Reference Theme
+
+```css
+:root[data-aadm-theme="synthwave"] {
+  --aadm-bg-base:        #2a2139;
+  --aadm-bg-elevated:    #34294f;
+  --aadm-bg-sunken:      #1e1626;
+  --aadm-bg-overlay:     #241b2f;
+
+  --aadm-text-primary:   #ffffff;
+  --aadm-text-secondary: #848bbd;
+  --aadm-text-accent:    #36f9f6;
+  --aadm-text-inverse:   #2a2139;
+
+  --aadm-border-subtle:  #3d2f5e;
+  --aadm-border-default: #534b7a;
+
+  --aadm-accent-primary: #f92aad;
+  --aadm-accent-glow:    #f92aad;
+
+  --aadm-success:        #72f1b8;
+  --aadm-warning:        #fede5d;
+  --aadm-error:          #fe4450;
+}
+```
+
+Glow injection (only when `theme.glowEnabled === true`):
+
+```css
+a, button, [data-aadm-accent] {
+  text-shadow: 0 0 8px var(--aadm-accent-glow), 0 0 20px var(--aadm-accent-glow);
+}
+:focus-visible {
+  box-shadow: 0 0 0 2px var(--aadm-accent-glow);
+}
+```
+
+---
+
+## Domain Model
+
+### Bounded Contexts
+
+**Theme Management**
+- `ThemeProfile` (Aggregate Root) — owns a theme for a specific domain
+- `ThemeLibrary` — collection of built-in and user-saved themes
+
+**Adaptation Engine**
+- `AdaptationSession` — orchestrates a single run of the Tier A/B/C pipeline for a domain
+- `DOMAnalyzer` — implements Tier A, B, and C analysis
+- `VariableMapper` — maps site CSS variables to `AadmVariableRole` values
+- `SharedMappingLibrary` — cross-site dictionary of approved variable pattern → role mappings
+- `NodePickerSession` — manages the click-driven element selection flow
+- `FingerprintService` — computes and compares `DOMFingerprint` values
+
+**User Preferences**
+- `GlobalSettings` — default theme variant, auto-update enabled/disabled
+- `DomainOverrides` — per-domain on/off state, blocklist
+
+**Marketplace (v2)**
+- `PublishedTheme`, `ThemeSubmission`, `ThemeRating`
+
+### Key Entities and Value Objects
+
+```typescript
+// ThemeProfile — Aggregate Root
+{
+  domain: DomainName            // scoped to exactly one domain
+  variant: ThemeVariant         // enum of built-in themes
+  cssRuleSet: CSSRuleSet        // the injected stylesheet content
+  fingerprint: DOMFingerprint   // hash of site's CSS structure at approval time
+  status: ThemeStatus           // Draft | Active | Stale | PendingApproval | Disabled | Unresolvable
+  glowEnabled: boolean
+  lastValidated: Timestamp
+}
+
+// MappingProposal — produced by VariableMapper
+{
+  domain: DomainName
+  confident: VariableMapping[]
+  ambiguous: AmbiguousMapping[]
+  status: ProposalStatus        // Draft | AwaitingApproval | Resolved | Rejected
+}
+
+// VariableMapping — Value Object
+{
+  siteVariable: CSSVariableName
+  aadmRole: AadmVariableRole
+  confidence: MappingConfidence // High | Medium | Inferred | Manual
+  inferredFrom: InferenceSource // NameMatch | LuminanceAnalysis | NodeInspection | UserGesture
+}
+
+// DOMFingerprint — Value Object
+// Hash of: top N CSS rule selectors, root-level custom property names, semantic element count
+{
+  hash: string
+  computedAt: Timestamp
+}
+```
+
+### MappingConfidence — Precise Semantics
+
+| Value | Meaning |
+|---|---|
+| `High` | Matched by name against the known alias dictionary. Deterministic. |
+| `Medium` | Name did not match, but luminance and usage analysis produced a single clear candidate. |
+| `Inferred` | Neither name nor luminance resolved it. Role was deduced from NodeInspection — a clicked element revealed which CSS property the variable controls. |
+| `Manual` | User explicitly resolved an ambiguous mapping through the UX. Highest trust. |
+
+### Domain Boundary Rule
+
+A `MappingProposal` is scoped to one site. However, approved mappings feed the `SharedMappingLibrary` — a growing dictionary of CSS variable name patterns and their proven `AadmVariableRole` assignments. When the `AutoMapper` encounters a new site, it queries the library first. A pattern match from a prior approved mapping carries `MappingConfidence.High`. Framework-based sites (Vue, React, etc.) that share variable naming conventions benefit immediately from prior work on similar sites.
+
+---
+
+## Injection Pipeline
+
+The pipeline runs tiers in sequence and short-circuits as soon as the result is sufficient. Sufficient means the `VariableMapper`'s confident set covers all required `AadmVariableRole` values at `High` confidence. On a well-structured site, Tier A alone may be sufficient.
+
+1. **Tier A** — Read all CSS custom properties from `:root` via `getComputedStyle(document.documentElement)`. Run through `VariableMapper`. If sufficient, stop and propose.
+2. **Tier B** — Only if Tier A left gaps. Scan `document.styleSheets` for CSS variable declarations outside `:root`. If now sufficient, stop and propose.
+3. **Tier C** — Only if gaps remain. Apply heuristic selector rules using luminance-based remapping on semantic elements only.
+4. Proposal from whichever tiers ran is applied as a preview stylesheet.
+5. Approval flow is triggered. User approves or enters node picker for adjustment.
+6. On approval, stylesheet is cached as the active `ThemeProfile`. Mappings are contributed to `SharedMappingLibrary`.
+7. On subsequent visits, cached stylesheet is injected at `document_start`. No analysis runs.
+
+If all tiers fail, `ThemeProfile` status is set to `Unresolvable`. User is informed clearly. No broken UI, no silent failure.
+
+---
+
+## Auto-Update Mechanism
+
+A `chrome.alarms` alarm fires daily. The service worker:
+
+1. Loads all active `ThemeProfile` records — this operation must complete within 250ms. If it exceeds this threshold, log a warning and abort the cycle. This constraint is non-negotiable given the core performance contract.
+2. For each domain, computes the current `DOMFingerprint`
+3. Compares against the stored fingerprint
+4. If the delta exceeds threshold, re-runs the pipeline (short-circuiting at the earliest sufficient tier) and stages a `PendingSuggestion`
+5. Sets a badge on the popup icon to notify the user
+6. User opens popup, sees the update notice, and approves or snoozes
+
+---
+
+## Open TODOs
+
+- [ ] AI-assisted theme generation (v2) — backend proxy design TBD
+- [ ] Lazy element scanning (v2) — opt-in, performance-gated
+- [ ] Firefox support — post v1
+- [ ] Marketplace (v2) — upload, versioning, ratings
+- [ ] Approval flow UX — detail design not yet complete
+- [ ] Full theme variant set — only Synthwave '84 is fully specced
+- [ ] `DOMFingerprint` delta threshold — value to be determined during testing
+- [ ] Snooze duration for dismissed updates — UX decision pending
+
+---
+
+## Expected Project Structure
+
+```
+/
+├── src/
+│   ├── background/         # Service worker
+│   ├── content/            # Content script — injection pipeline
+│   ├── popup/              # Popup UI
+│   ├── domain/             # Domain model — entities, value objects, repositories
+│   │   ├── theme/
+│   │   ├── adaptation/
+│   │   └── preferences/
+│   ├── infrastructure/     # Storage repositories, alarm service, logger
+│   └── shared/             # Shared types, utilities
+├── themes/                 # Built-in theme definitions (CSS)
+├── charts/                 # Mermaid architecture diagrams
+├── docs/
+│   ├── ARCHITECTURE.md
+│   └── ROADMAP.md
+├── tests/
+├── HANDOFF.md
+├── README.md
+└── CONTRIBUTING.md
+```
+
+---
+
+## Model Selection Guide
+
+Different tasks call for different models. Using a high-reasoning model for mechanical work wastes budget and time. Using a fast model for architecture decisions produces poor results. Follow this table.
+
+| Model | Role | Typical tasks |
+|---|---|---|
+| `claude-opus-4-7` MAX | Design + review | Architecture decisions, DDD modeling, domain layer design, reviewing any proposal that touches bounded contexts or the injection pipeline contract before proceeding |
+| `claude-sonnet-4-6` MAX | Implementation | Feature coding, test writing, injection pipeline, content script, popup UI, any coding task that does not involve architectural decisions |
+| `claude-haiku-4-5` | Mechanical work | Refactoring, renaming, documentation edits, boilerplate scaffolding |
+
+**Rules:**
+- All agents read `HANDOFF.md` and `docs/ARCHITECTURE.md` fully before writing any code
+- All handoffs must update `HANDOFF.md` and write the next agent's prompt with a sign-off timestamp
+- Any change touching the domain model, bounded contexts, or the injection pipeline contract requires `claude-opus-4-7` review before proceeding
+- Anthropic models only — no mixing of external model vendors in this workflow
+
+---
+
+## Agent Handoff Workflow
+
+This is the operating contract for every agent working on this project. It is not optional.
+
+**The rule:**
+
+1. Read `HANDOFF.md` fully before writing any code.
+2. Complete the work described in the current "Prompt for next agent" section below.
+3. Update this document: record what was built, any decisions made, and any new TODOs that emerged.
+4. Append a new "Prompt for next agent" section at the bottom.
+5. Sign off the completed section with a timestamp.
+
+No agent skips step 3. This document is the memory of the project across sessions. An agent that completes work without updating it breaks the chain for every agent that follows.
+
+This workflow is also documented in `docs/ARCHITECTURE.md`.
+
+---
+
+## Prompt for Next Agent
+
+**Assigned work:** Project scaffold and domain layer foundation.
+
+Set up the project structure and implement the domain layer with full test coverage before touching any browser API or content script code.
+
+Specific tasks in order:
+
+1. Initialise the Vite + TypeScript + MV3 project scaffold per the structure in "Expected Project Structure" above
+2. Configure ESLint, Prettier, and the test runner (Vitest recommended)
+3. Implement all domain entities and value objects: `ThemeProfile`, `MappingProposal`, `VariableMapping`, `AmbiguousMapping`, `DOMFingerprint`, `ThemeVariant`, `MappingConfidence`, `AadmVariableRole`, `ThemeStatus`, `ProposalStatus`
+4. Implement the `VariableMapper` — `AutoMapper` (name pass + luminance pass) and `ManualMapper` (click-driven resolution)
+5. Write unit tests covering the full `VariableMapper` preservation contract listed in `docs/ARCHITECTURE.md`
+6. Implement the `SharedMappingLibrary` entity and its repository interface
+7. Do not implement storage, browser APIs, or content scripts in this slice
+
+When complete, update this document with what was built and any decisions made, then write the prompt for the next agent covering the injection pipeline and content script.
+
+**Signed off:** — (pending)
+****

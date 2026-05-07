@@ -1,0 +1,33 @@
+graph TD
+  subgraph ThemeManagement["Theme Management"]
+    TP[ThemeProfile\nAggregate Root]
+    TL[ThemeLibrary]
+    TP --- TL
+  end
+
+  subgraph AdaptationEngine["Adaptation Engine"]
+    AS[AdaptationSession]
+    DA[DOMAnalyzer\nTier A / B / C]
+    VM[VariableMapper\nAutoMapper + ManualMapper]
+    NP[NodePickerSession]
+    FS[FingerprintService]
+    AS --> DA
+    AS --> VM
+    AS --> NP
+    AS --> FS
+  end
+
+  subgraph UserPreferences["User Preferences"]
+    GS[GlobalSettings]
+    DO[DomainOverrides\nBlocklist]
+  end
+
+  subgraph Marketplace["Marketplace (v2)"]
+    PT[PublishedTheme]
+    TS[ThemeSubmission]
+    TR[ThemeRating]
+  end
+
+  AdaptationEngine -->|produces ThemeProfile| ThemeManagement
+  UserPreferences -->|configures| AdaptationEngine
+  ThemeManagement -->|export path only| Marketplace

@@ -1,0 +1,28 @@
+flowchart TD
+  Alarm([chrome.alarms fires\ndaily]) --> Load[Load all Active ThemeProfiles\nfrom storage]
+
+  Load --> PerfCheck{Load completed\nwithin 250ms?}
+  PerfCheck -->|No — threshold exceeded| LogWarn[Log performance warning\nAbort this cycle]
+  PerfCheck -->|Yes| Loop[For each domain]
+
+  Loop --> Compute[Compute current\nDOMFingerprint]
+  Compute --> Compare{Matches stored\nfingerprint?}
+
+  Compare -->|Yes — within threshold| Skip[Skip — theme is current]
+  Compare -->|No — delta exceeds threshold| Reanalyze[Re-run pipeline\nTier A first, short-circuit if sufficient]
+
+  Reanalyze --> Stage[Stage as PendingSuggestion]
+  Stage --> Badge[Set badge on popup icon]
+  Badge --> UserOpens[User opens popup]
+
+  UserOpens --> Notice[Update notice shown\nwith preview of changes]
+  Notice --> UserDecision{User decision}
+
+  UserDecision -->|Approve| Replace[Replace active ThemeProfile\nand update SharedMappingLibrary]
+  UserDecision -->|Dismiss| Snooze[Snooze for N days\ncurrent theme unchanged]
+
+  Skip --> NextDomain{More domains?}
+  Replace --> NextDomain
+  Snooze --> NextDomain
+  NextDomain -->|Yes| Loop
+  NextDomain -->|No| Done([Done])

@@ -1,0 +1,25 @@
+stateDiagram-v2
+  [*] --> FirstVisit : No cached ThemeProfile
+
+  FirstVisit --> Analyzing : Run Tier A / B / C pipeline
+  Analyzing --> Previewing : Composite proposal applied
+
+  Previewing --> Approved : User approves
+  Previewing --> Adjusting : User requests changes
+  Adjusting --> Previewing : Node picker refinements applied
+  Previewing --> Unresolvable : All tiers failed
+
+  Approved --> Cached : ThemeProfile stored as Active
+  Cached --> [*] : Subsequent visits inject immediately
+
+  Unresolvable --> [*] : Honest failure message shown\nNode picker available as fallback
+
+  Cached --> StaleDetected : DOMFingerprint mismatch on visit
+  StaleDetected --> ReAnalyzing : Re-run pipeline in background
+  ReAnalyzing --> PendingApproval : PendingSuggestion staged
+
+  PendingApproval --> Approved : User approves update
+  PendingApproval --> Cached : User dismisses — keep current theme
+  PendingApproval --> Snoozed : User snoozes
+
+  Snoozed --> PendingApproval : Snooze period expires

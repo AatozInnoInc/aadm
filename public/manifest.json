@@ -1,0 +1,6 @@
+{
+  "manifest_version": 3,
+  "name": "Adaptive Dark Mode",
+  "version": "0.1.0",
+  "description": "Fast, intelligent dark mode for any website."
+}

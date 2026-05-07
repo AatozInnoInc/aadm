@@ -1,0 +1,21 @@
+graph LR
+  subgraph Extension
+    POP[Popup UI]
+    SW[Service Worker]
+    CS[Content Script]
+    ST[(chrome.storage.local)]
+
+    POP <-->|commands + state queries| SW
+    SW <-->|read / write via repositories| ST
+    SW -->|send theme or trigger analysis| CS
+    CS -->|report proposal or approval| SW
+  end
+
+  subgraph Page["Web Page"]
+    DOM[DOM]
+    CSS[Stylesheets]
+  end
+
+  CS -->|reads variables + computes styles| CSS
+  CS -->|reads semantic elements| DOM
+  CS -->|injects stylesheet at document_start| DOM

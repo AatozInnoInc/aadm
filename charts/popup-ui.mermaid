@@ -1,0 +1,60 @@
+flowchart TD
+  Open([User clicks extension icon]) --> Load[Load ThemeProfile\nfor current domain]
+
+  Load --> StatusCheck{Theme status\nfor this domain?}
+
+  StatusCheck -->|Active| ActiveView
+  StatusCheck -->|PendingApproval| UpdateBanner
+  StatusCheck -->|Unresolvable| FailView
+  StatusCheck -->|No theme yet| GenerateView
+  StatusCheck -->|Blocklisted| BlocklistedView
+
+  subgraph ActiveView["Active Theme View"]
+    TV[Theme variant picker\nSynthwave / Classic / etc.]
+    Toggle[On / Off toggle\nfor this domain]
+    BlockAdd[Add to blocklist]
+    Market[Search themes\non Marketplace]
+    TV --- Toggle
+    Toggle --- BlockAdd
+    BlockAdd --- Market
+  end
+
+  subgraph UpdateBanner["Pending Update Banner"]
+    UNotice[Update detected for this site]
+    UPreview[Preview changes]
+    UApprove[Approve]
+    UDismiss[Dismiss / Snooze]
+    UNotice --> UPreview
+    UPreview --> UApprove
+    UPreview --> UDismiss
+  end
+
+  subgraph GenerateView["No Theme View"]
+    GPrompt[No dark theme for this site yet]
+    GAutoGen[Auto-generate]
+    GNodePick[Pick nodes manually]
+    GPrompt --> GAutoGen
+    GPrompt --> GNodePick
+  end
+
+  subgraph FailView["Unresolvable View"]
+    FMsg[Could not generate\na dark mode for this site]
+    FRetry[Try node picker]
+    FBlock[Block this site]
+    FMsg --> FRetry
+    FMsg --> FBlock
+  end
+
+  subgraph BlocklistedView["Blocklisted View"]
+    BMsg[Extension disabled\nfor this site]
+    BRemove[Remove from blocklist]
+  end
+
+  UApprove -->|Updates ThemeProfile| ActiveView
+  UDismiss -->|Keeps current theme| ActiveView
+  GAutoGen -->|Triggers pipeline| GenerateView
+  GNodePick -->|Opens node picker| GenerateView
+  FRetry -->|Opens node picker| GenerateView
+  FBlock -->|Adds to blocklist| BlocklistedView
+  BRemove -->|Removes from blocklist| GenerateView
+  BlockAdd -->|Adds to blocklist| BlocklistedView
