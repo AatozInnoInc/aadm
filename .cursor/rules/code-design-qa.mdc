@@ -24,5 +24,6 @@ Prioritize and observe the following patterns below. Holistically, the codebase 
 - High-quality testing
 - Safeties
 - Null guarding
+- Internal consistency. i.e., When we null-guard a string, we do it the same way everywhere.
 - Exceptional memory management (where applicable) such as memory fencing
 - Avoid negative expressions. Check for true/positive checks intead of false/negative checks. Exception: allows for early exits
