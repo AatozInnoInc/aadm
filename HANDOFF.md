@@ -34,6 +34,8 @@ These decisions are final and must not be revisited without explicit instruction
 | Node picker snapping | Semantic elements only (`main`, `article`, `section`, `header`, `nav`, `aside`, `footer`, `[role="main"]`) |
 | Glow layer | Opt-in per theme. One injected rule block. Driven by `--aadm-accent-glow` only. |
 | AI theme generation | TODO — deferred to v2. Backend proxy, API key never client-side. |
+| Theme identity | `ThemeId` is an opaque branded string, not an enum. Built-ins use `builtin/` prefix. Marketplace themes use `publisher/theme-slug`. Display name is a separate field on `ThemeDefinition`. |
+| Theme display name uniqueness | The user's `ThemeLibrary` must not contain two themes with the same display name. The marketplace owns display name uniqueness. |
 | Lazy element scanning | TODO — deferred to v2 as opt-in feature. |
 | Cross-browser | Chrome first. Firefox after v1 ships. |
 | Marketplace | v2 feature. |
@@ -141,7 +143,7 @@ a, button, [data-aadm-accent] {
 // ThemeProfile — Aggregate Root
 {
   domain: DomainName            // scoped to exactly one domain
-  variant: ThemeVariant         // enum of built-in themes
+  themeId: ThemeId              // opaque identifier — built-in or marketplace theme
   cssRuleSet: CSSRuleSet        // the injected stylesheet content
   fingerprint: DOMFingerprint   // hash of site's CSS structure at approval time
   status: ThemeStatus           // Draft | Active | Stale | PendingApproval | Disabled | Unresolvable
@@ -303,7 +305,7 @@ Specific tasks in order:
 
 1. Initialise the Vite + TypeScript + MV3 project scaffold per the structure in "Expected Project Structure" above
 2. Configure ESLint, Prettier, and the test runner (Vitest recommended)
-3. Implement all domain entities and value objects: `ThemeProfile`, `MappingProposal`, `VariableMapping`, `AmbiguousMapping`, `DOMFingerprint`, `ThemeVariant`, `MappingConfidence`, `AadmVariableRole`, `ThemeStatus`, `ProposalStatus`
+3. Implement all domain entities and value objects: `ThemeProfile`, `MappingProposal`, `VariableMapping`, `AmbiguousMapping`, `DOMFingerprint`, `ThemeId`, `MappingConfidence`, `AadmVariableRole`, `ThemeStatus`, `ProposalStatus`
 4. Implement the `VariableMapper` — `AutoMapper` (name pass + luminance pass) and `ManualMapper` (click-driven resolution)
 5. Write unit tests covering the full `VariableMapper` preservation contract listed in `docs/ARCHITECTURE.md`
 6. Implement the `SharedMappingLibrary` entity and its repository interface
