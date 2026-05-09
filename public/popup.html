@@ -1,0 +1,304 @@
+<!-- TODO_FOR_AGENT: This popup has a LOT of visual issues we should address. 1. The toggle thumbs are not aligned with their track, they are too low. 2. The action-row divs have a WHITE background. 3. There is a strange color around the tracks of the toggles. 4. This same strange color appears as a border when hovering over the action-row divs. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Dark Mode</title>
+  <!-- TODO: bundle icon font locally rather than loading from CDN. -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3/dist/tabler-icons.min.css"
+  />
+  <!-- TODO: bundle CSS instead of defining it inline, UNLESS THERE TRULY ARE SERIOUS PERFORMANCE CONCERNS -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-background-primary:    #1c1c1f;
+      --color-background-secondary:  #232326;
+      --color-background-info:       rgba(127, 119, 221, 0.08);
+      --color-text-primary:          #f0f0f2;
+      --color-text-secondary:        #8e8e9a;
+      --color-text-tertiary:         #5a5a6a;
+      --color-text-info:             #9d96e8;
+      --color-border-tertiary:       rgba(255, 255, 255, 0.06);
+      --color-border-secondary:      rgba(255, 255, 255, 0.10);
+      --color-border-info:           rgba(127, 119, 221, 0.25);
+      --border-radius-lg:            10px;
+      --border-radius-md:            6px;
+      --accent:                      #7f77dd;
+    }
+
+    body {
+      width: 360px;
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 14px; /* TODO_FOR_AGENT: NEVER USE PIXELS FOR FONT SIZES, MARGINS, AND PADDING. ALWAYS USE REM. THIS IS A GLOBAL RULE THAT SHOULD APPLY TO THE ENTIRE PROJECT */
+    }
+
+    /* ---------- Header ---------- */
+    .popup-header {
+      padding: 14px 16px 12px;
+      border-bottom: 0.5px solid var(--color-border-tertiary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .popup-header-left { display: flex; flex-direction: column; gap: 2px; }
+    .popup-title       { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+    .popup-domain      { font-size: 12px; color: var(--color-text-secondary); }
+
+    /* ---------- Toggle ---------- */
+    .toggle-row   { display: flex; align-items: center; gap: 8px; }
+    .toggle       { width: 36px; height: 20px; border-radius: 10px; background: var(--accent); position: relative; cursor: pointer; flex-shrink: 0; }
+    .toggle-knob  { width: 16px; height: 16px; border-radius: 50%; background: white; position: absolute; top: 2px; right: 2px; transition: right 0.15s; }
+    .toggle.off                { background: var(--color-border-tertiary); }
+    .toggle.off .toggle-knob   { right: 18px; }
+    .toggle-label { font-size: 12px; color: var(--color-text-secondary); }
+
+    /* ---------- Update banner ---------- */
+    .banner {
+      padding: 10px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--color-background-info);
+      border-bottom: 0.5px solid var(--color-border-info);
+    }
+    .banner-icon  { color: var(--color-text-info); font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+    .banner-body  { flex: 1; }
+    .banner-title { font-size: 12px; font-weight: 500; color: var(--color-text-info); }
+    .banner-sub   { font-size: 11px; color: var(--color-text-info); opacity: 0.8; margin-top: 2px; }
+    .banner-actions { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-xs {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: var(--border-radius-md);
+      border: 0.5px solid var(--color-border-info);
+      background: transparent;
+      color: var(--color-text-info);
+      cursor: pointer;
+    }
+    .btn-xs.primary { background: var(--color-text-info); color: white; border-color: transparent; }
+
+    /* ---------- Section / theme picker ---------- */
+    .section       { padding: 12px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+    .section-title {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--color-text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .theme-swatch {
+      border-radius: var(--border-radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      border: 0.5px solid var(--color-border-tertiary);
+      position: relative;
+    }
+    .theme-swatch.active { border: 2px solid var(--accent); }
+    .swatch-preview { height: 40px; display: flex; align-items: flex-end; padding: 4px 6px; }
+    .swatch-dot     { width: 6px; height: 6px; border-radius: 50%; }
+    .swatch-name    { font-size: 11px; color: var(--color-text-secondary); padding: 4px 6px 5px; }
+    .active-check   {
+      position: absolute; top: 4px; right: 4px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Swatch colour palettes */
+    .sw-bg { background: #2a2139; } .sw-d1 { background: #f92aad; } .sw-d2 { background: #36f9f6; } .sw-d3 { background: #fede5d; }
+    .cl-bg { background: #1a1a1a; } .cl-d1 { background: #e8e8e8; } .cl-d2 { background: #9ca3af; } .cl-d3 { background: #4b5563; }
+    .nd-bg { background: #0f1117; } .nd-d1 { background: #818cf8; } .nd-d2 { background: #c084fc; } .nd-d3 { background: #38bdf8; }
+
+    /* ---------- Glow toggle ---------- */
+    .glow-row    { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+    .glow-label  { font-size: 13px; color: var(--color-text-primary); }
+    .glow-sub    { font-size: 11px; color: var(--color-text-tertiary); margin-top: 1px; }
+    .mini-toggle { width: 30px; height: 17px; border-radius: 9px; background: var(--accent); position: relative; cursor: pointer; flex-shrink: 0; }
+    .mini-toggle-knob { width: 13px; height: 13px; border-radius: 50%; background: white; position: absolute; top: 2px; right: 2px; }
+
+    /* ---------- Action rows ---------- */
+    .actions-list  { display: flex; flex-direction: column; gap: 1px; }
+    .action-row    { display: flex; align-items: center; gap: 10px; padding: 9px 16px; cursor: pointer; }
+    .action-row:hover { background: var(--color-background-secondary); }
+    .action-icon   { font-size: 16px; color: var(--color-text-secondary); width: 20px; text-align: center; }
+    .action-text   { font-size: 13px; color: var(--color-text-primary); }
+    .action-sub    { font-size: 11px; color: var(--color-text-tertiary); margin-top: 1px; }
+    .action-chevron { margin-left: auto; font-size: 14px; color: var(--color-text-tertiary); }
+
+    /* ---------- No-theme state ---------- */
+    .empty-state { text-align: center; padding: 24px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+    .empty-icon  { font-size: 28px; color: var(--color-text-tertiary); }
+    .empty-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); margin-top: 10px; }
+    .empty-sub   { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; }
+    .empty-actions { display: flex; gap: 8px; justify-content: center; margin-top: 14px; }
+    .btn-sm {
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: var(--border-radius-md);
+      border: 0.5px solid var(--color-border-secondary);
+      background: var(--color-background-secondary);
+      color: var(--color-text-primary);
+      cursor: pointer;
+    }
+
+    /* ---------- Footer ---------- */
+    .popup-footer  { padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .footer-link   { font-size: 11px; color: var(--color-text-tertiary); cursor: pointer; background: none; border: none; }
+    .footer-link:hover { color: var(--color-text-secondary); }
+    .version       { font-size: 11px; color: var(--color-text-tertiary); }
+
+    /* ---------- State visibility ---------- */
+    /* popup.js toggles data-state on #app to show the right view */
+    #view-active, #view-no-theme { display: none; }
+    [data-state="active"]   #view-active   { display: contents; }
+    [data-state="no-theme"] #view-no-theme { display: contents; }
+  </style>
+</head>
+<body>
+  <div id="app" data-state="active">
+
+    <!-- ===================== ACTIVE STATE (with pending update) ===================== -->
+    <div id="view-active">
+      <header class="popup-header">
+        <div class="popup-header-left">
+          <span class="popup-title">Adaptive Dark Mode</span>
+          <span class="popup-domain" id="domain-active">—</span>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">on</span>
+          <button class="toggle" id="toggle-active" aria-label="Disable for this site" aria-pressed="true">
+            <div class="toggle-knob"></div>
+          </button>
+        </div>
+      </header>
+
+      <!-- Update banner — hidden when no pending update -->
+      <div class="banner" id="update-banner" role="status" aria-live="polite">
+        <i class="ti ti-refresh banner-icon" aria-hidden="true"></i>
+        <div class="banner-body">
+          <div class="banner-title">theme update available</div>
+          <div class="banner-sub">this site changed — we have a new dark mode suggestion</div>
+          <div class="banner-actions">
+            <button class="btn-xs primary" id="btn-approve-update">preview &amp; approve</button>
+            <button class="btn-xs" id="btn-snooze-update">snooze</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="section" aria-label="Theme">
+        <div class="section-title">theme</div>
+        <div class="theme-grid" id="theme-grid" role="radiogroup" aria-label="Select theme">
+
+          <div class="theme-swatch active" role="radio" aria-checked="true" tabindex="0" data-theme-id="builtin/synthwave">
+            <div class="swatch-preview sw-bg" aria-hidden="true">
+              <div class="swatch-dot sw-d1"></div>&nbsp;<div class="swatch-dot sw-d2"></div>&nbsp;<div class="swatch-dot sw-d3"></div>
+            </div>
+            <div class="active-check" aria-hidden="true">
+              <i class="ti ti-check" style="font-size:9px;color:white"></i>
+            </div>
+            <div class="swatch-name">synthwave</div>
+          </div>
+
+          <div class="theme-swatch" role="radio" aria-checked="false" tabindex="0" data-theme-id="builtin/classic-dark">
+            <div class="swatch-preview cl-bg" aria-hidden="true">
+              <div class="swatch-dot cl-d1"></div>&nbsp;<div class="swatch-dot cl-d2"></div>&nbsp;<div class="swatch-dot cl-d3"></div>
+            </div>
+            <div class="swatch-name">classic dark</div>
+          </div>
+
+          <div class="theme-swatch" role="radio" aria-checked="false" tabindex="0" data-theme-id="builtin/neo-dark">
+            <div class="swatch-preview nd-bg" aria-hidden="true">
+              <div class="swatch-dot nd-d1"></div>&nbsp;<div class="swatch-dot nd-d2"></div>&nbsp;<div class="swatch-dot nd-d3"></div>
+            </div>
+            <div class="swatch-name">neo dark</div>
+          </div>
+
+        </div>
+
+        <div class="glow-row">
+          <div>
+            <div class="glow-label">neon glow</div>
+            <div class="glow-sub">synthwave only</div>
+          </div>
+          <button class="mini-toggle" id="glow-toggle" aria-label="Toggle neon glow" aria-pressed="true">
+            <div class="mini-toggle-knob"></div>
+          </button>
+        </div>
+      </section>
+
+      <nav class="actions-list" aria-label="Actions">
+        <button class="action-row" id="btn-regenerate">
+          <i class="ti ti-wand action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">regenerate theme</div>
+            <div class="action-sub">re-run analysis for this site</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </button>
+        <button class="action-row" id="btn-marketplace">
+          <i class="ti ti-search action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">marketplace themes</div>
+            <div class="action-sub">find community themes for this site</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </button>
+        <button class="action-row" id="btn-disable">
+          <i class="ti ti-ban action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">disable for this site</div>
+            <div class="action-sub">add to blocklist</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </button>
+      </nav>
+
+      <footer class="popup-footer">
+        <button class="footer-link" id="btn-settings">settings</button>
+        <span class="version">v0.1.0</span>
+      </footer>
+    </div>
+
+    <!-- ===================== NO-THEME STATE ===================== -->
+    <div id="view-no-theme">
+      <header class="popup-header">
+        <div class="popup-header-left">
+          <span class="popup-title">Adaptive Dark Mode</span>
+          <span class="popup-domain" id="domain-no-theme">—</span>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">off</span>
+          <button class="toggle off" id="toggle-no-theme" aria-label="Enable for this site" aria-pressed="false">
+            <div class="toggle-knob"></div>
+          </button>
+        </div>
+      </header>
+
+      <div class="empty-state" role="status">
+        <i class="ti ti-moon empty-icon" aria-hidden="true"></i>
+        <div class="empty-title">no dark theme yet</div>
+        <div class="empty-sub">generate one automatically or pick nodes manually</div>
+        <div class="empty-actions">
+          <button class="btn-sm" id="btn-auto-generate">auto-generate</button>
+          <button class="btn-sm" id="btn-pick-nodes">pick nodes</button>
+        </div>
+      </div>
+
+      <footer class="popup-footer">
+        <button class="footer-link" id="btn-settings-no-theme">settings</button>
+        <span class="version">v0.1.0</span>
+      </footer>
+    </div>
+
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

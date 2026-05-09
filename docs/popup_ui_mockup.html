@@ -1,0 +1,178 @@
+
+<style>
+  h2.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .frame{background:var(--color-background-secondary);padding:2rem;display:flex;flex-direction:column;align-items:center;gap:2rem;border-radius:var(--border-radius-lg)}
+  .label{font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;letter-spacing:.04em}
+  .popup{width:360px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;font-size:14px}
+  .popup-header{padding:14px 16px 12px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+  .popup-header-left{display:flex;flex-direction:column;gap:2px}
+  .popup-title{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+  .popup-domain{font-size:12px;color:var(--color-text-secondary)}
+  .toggle-row{display:flex;align-items:center;gap:8px}
+  .toggle{width:36px;height:20px;border-radius:10px;background:#7F77DD;position:relative;cursor:pointer;flex-shrink:0}
+  .toggle-knob{width:16px;height:16px;border-radius:50%;background:white;position:absolute;top:2px;right:2px;transition:right .15s}
+  .toggle.off{background:var(--color-border-tertiary)}
+  .toggle.off .toggle-knob{right:18px}
+  .toggle-label{font-size:12px;color:var(--color-text-secondary)}
+  .section{padding:12px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .section-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+  .theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .theme-swatch{border-radius:var(--border-radius-md);overflow:hidden;cursor:pointer;border:0.5px solid var(--color-border-tertiary);position:relative}
+  .theme-swatch.active{border:2px solid #7F77DD}
+  .swatch-preview{height:40px;display:flex;align-items:flex-end;padding:4px 6px}
+  .swatch-dot{width:6px;height:6px;border-radius:50%}
+  .sw-bg{background:#2a2139}.sw-d1{background:#f92aad}.sw-d2{background:#36f9f6}.sw-d3{background:#fede5d}
+  .cl-bg{background:#1a1a1a}.cl-d1{background:#e8e8e8}.cl-d2{background:#9ca3af}.cl-d3{background:#4b5563}
+  .nd-bg{background:#0f1117}.nd-d1{background:#818cf8}.nd-d2{background:#c084fc}.nd-d3{background:#38bdf8}
+  .swatch-name{font-size:11px;color:var(--color-text-secondary);padding:4px 6px 5px}
+  .active-check{position:absolute;top:4px;right:4px;width:14px;height:14px;border-radius:50%;background:#7F77DD;display:flex;align-items:center;justify-content:center}
+  .glow-row{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  .glow-label{font-size:13px;color:var(--color-text-primary)}
+  .glow-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+  .mini-toggle{width:30px;height:17px;border-radius:9px;background:#7F77DD;position:relative;cursor:pointer;flex-shrink:0}
+  .mini-toggle-knob{width:13px;height:13px;border-radius:50%;background:white;position:absolute;top:2px;right:2px}
+  .banner{margin:0;padding:10px 16px;display:flex;align-items:flex-start;gap:10px;background:var(--color-background-info);border-bottom:0.5px solid var(--color-border-info)}
+  .banner-icon{color:var(--color-text-info);font-size:16px;margin-top:1px;flex-shrink:0}
+  .banner-body{flex:1}
+  .banner-title{font-size:12px;font-weight:500;color:var(--color-text-info)}
+  .banner-sub{font-size:11px;color:var(--color-text-info);opacity:.8;margin-top:2px}
+  .banner-actions{display:flex;gap:6px;margin-top:8px}
+  .btn-xs{font-size:11px;padding:3px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-info);background:transparent;color:var(--color-text-info);cursor:pointer}
+  .btn-xs.primary{background:var(--color-text-info);color:white;border-color:transparent}
+  .actions-list{display:flex;flex-direction:column;gap:1px}
+  .action-row{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-radius:0}
+  .action-row:hover{background:var(--color-background-secondary)}
+  .action-icon{font-size:16px;color:var(--color-text-secondary);width:20px;text-align:center}
+  .action-text{font-size:13px;color:var(--color-text-primary)}
+  .action-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:1px}
+  .action-chevron{margin-left:auto;font-size:14px;color:var(--color-text-tertiary)}
+  .popup-footer{padding:8px 16px;display:flex;align-items:center;justify-content:space-between}
+  .footer-link{font-size:11px;color:var(--color-text-tertiary);cursor:pointer}
+  .footer-link:hover{color:var(--color-text-secondary)}
+  .version{font-size:11px;color:var(--color-text-tertiary)}
+</style>
+
+<h2 class="sr-only">Adaptive Dark Mode extension popup mockup showing the active theme state with a pending update banner, theme picker, and action rows</h2>
+
+<div class="frame">
+  <div>
+    <p class="label">active state with pending update</p>
+    <div class="popup">
+      <div class="popup-header">
+        <div class="popup-header-left">
+          <span class="popup-title">Adaptive Dark Mode</span>
+          <span class="popup-domain">github.com</span>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">on</span>
+          <div class="toggle"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="banner">
+        <i class="ti ti-refresh banner-icon" aria-hidden="true"></i>
+        <div class="banner-body">
+          <div class="banner-title">theme update available</div>
+          <div class="banner-sub">this site changed — we have a new dark mode suggestion</div>
+          <div class="banner-actions">
+            <button class="btn-xs primary">preview &amp; approve</button>
+            <button class="btn-xs">snooze</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">theme</div>
+        <div class="theme-grid">
+          <div class="theme-swatch active">
+            <div class="swatch-preview sw-bg">
+              <div class="swatch-dot sw-d1"></div>&nbsp;<div class="swatch-dot sw-d2"></div>&nbsp;<div class="swatch-dot sw-d3"></div>
+            </div>
+            <div class="active-check"><i class="ti ti-check" style="font-size:9px;color:white" aria-hidden="true"></i></div>
+            <div class="swatch-name">synthwave</div>
+          </div>
+          <div class="theme-swatch">
+            <div class="swatch-preview cl-bg">
+              <div class="swatch-dot cl-d1"></div>&nbsp;<div class="swatch-dot cl-d2"></div>&nbsp;<div class="swatch-dot cl-d3"></div>
+            </div>
+            <div class="swatch-name">classic dark</div>
+          </div>
+          <div class="theme-swatch">
+            <div class="swatch-preview nd-bg">
+              <div class="swatch-dot nd-d1"></div>&nbsp;<div class="swatch-dot nd-d2"></div>&nbsp;<div class="swatch-dot nd-d3"></div>
+            </div>
+            <div class="swatch-name">neo dark</div>
+          </div>
+        </div>
+        <div class="glow-row">
+          <div>
+            <div class="glow-label">neon glow</div>
+            <div class="glow-sub">synthwave only</div>
+          </div>
+          <div class="mini-toggle"><div class="mini-toggle-knob"></div></div>
+        </div>
+      </div>
+
+      <div class="actions-list">
+        <div class="action-row">
+          <i class="ti ti-wand action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">regenerate theme</div>
+            <div class="action-sub">re-run analysis for this site</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </div>
+        <div class="action-row">
+          <i class="ti ti-search action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">marketplace themes</div>
+            <div class="action-sub">find community themes for this site</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </div>
+        <div class="action-row">
+          <i class="ti ti-ban action-icon" aria-hidden="true"></i>
+          <div>
+            <div class="action-text">disable for this site</div>
+            <div class="action-sub">add to blocklist</div>
+          </div>
+          <i class="ti ti-chevron-right action-chevron" aria-hidden="true"></i>
+        </div>
+      </div>
+
+      <div class="popup-footer">
+        <span class="footer-link">settings</span>
+        <span class="version">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <p class="label">no theme yet state</p>
+    <div class="popup">
+      <div class="popup-header">
+        <div class="popup-header-left">
+          <span class="popup-title">Adaptive Dark Mode</span>
+          <span class="popup-domain">legacy-site.com</span>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">off</span>
+          <div class="toggle off"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <div class="section" style="text-align:center;padding:24px 16px">
+        <i class="ti ti-moon" style="font-size:28px;color:var(--color-text-tertiary)" aria-hidden="true"></i>
+        <div style="font-size:14px;font-weight:500;color:var(--color-text-primary);margin-top:10px">no dark theme yet</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">generate one automatically or pick nodes manually</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px">
+          <button style="font-size:12px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer">auto-generate</button>
+          <button style="font-size:12px;padding:6px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);cursor:pointer">pick nodes</button>
+        </div>
+      </div>
+      <div class="popup-footer">
+        <span class="footer-link">settings</span>
+        <span class="version">v1.0.0</span>
+      </div>
+    </div>
+  </div>
+</div>

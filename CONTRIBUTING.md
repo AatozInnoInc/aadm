@@ -39,7 +39,8 @@ This project targets a high standard of code quality. All contributions must com
 - TypeScript everywhere. No `any`. No suppressed type errors.
 - Self-documenting names. A comment should explain why, not what.
 - Positive/affirmative condition checks. Prefer early exits for guard clauses.
-- Null guarding on all external data — DOM reads, storage reads, API responses.
+- Null guarding on all data, where appropriate. i.e., if the code path involves 5 functions, then function at the top of the call stack is the one performing the checks. To be clear, this be the LAST of the 5 functions called, NOT the first.
+- Internal consistency. i.e., When we null-guard a string, we do it the same way everywhere.
 - Consistent formatting enforced by the project's ESLint and Prettier config. Run `npm run lint` before committing.
 
 **Logging**

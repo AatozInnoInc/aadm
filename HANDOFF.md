@@ -221,6 +221,8 @@ A `chrome.alarms` alarm fires daily. The service worker:
 
 ## Open TODOs
 
+- [ ] (NOT FOR AGENT TO DO) Create an icon for this extension
+- [ ] Integrate this icon with the extension, verifying that importing the extension shows the icon in the Web Browser
 - [ ] AI-assisted theme generation (v2) — backend proxy design TBD
 - [ ] Lazy element scanning (v2) — opt-in, performance-gated
 - [ ] Firefox support — post v1
