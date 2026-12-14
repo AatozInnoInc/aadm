@@ -132,7 +132,7 @@ describe('AutoMapper — Pass 1: SharedMappingLibrary', () => {
 // Pass 2 — Luminance analysis (Medium confidence)
 // ---------------------------------------------------------------------------
 
-describe('AutoMapper — Pass 2: luminance analysis', () => {
+describe('AutoMapper: Pass 2: luminance analysis', () => {
   it('classifies a vivid red as Error at Medium confidence', () => {
     const result = mapper.map(makeVars([['--unknown-red', '#d93025']]));
     expect(result.confident[0]).toMatchObject({
@@ -241,7 +241,7 @@ describe('isSufficientForInjection', () => {
     expect(isSufficientForInjection(partial)).toBe(false);
   });
 
-  // TODO: We should NOT rely on a hard-coded list related to REQUIRED_ROLES. We should actually use REQUIRED_ROLES, throwing an exception when we have not explicitly handled a new entry in REQUIRED_ROLES
+  // TODO_FOR_AGENT: We should NOT rely on a hard-coded list related to REQUIRED_ROLES. We should actually use REQUIRED_ROLES, throwing an exception when we have not explicitly handled a new entry in REQUIRED_ROLES
   it('returns true when all REQUIRED_ROLES are present in the confident set', () => {
     // Build a confident set that covers every required role.
     // Use the alias dictionary to resolve them via a full shadcn-style site.

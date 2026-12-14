@@ -10,7 +10,7 @@ import type { VariableMapping } from './VariableMapping';
  * Used to narrow the ambiguous candidate set via CSS-property context.
  *
  * Keys are lowercased property names. Order within each array is not
- * significant — only set membership matters.
+ * significant, only set membership matters.
  * 
  * TODO: We are NOT covering BOX-SHADOWS
  */
@@ -41,7 +41,7 @@ const ELEMENT_BG_OVERRIDES: ReadonlyMap<string, AadmVariableRole> = new Map([
   ['select',   AadmVariableRole.BgSunken],
 ]);
 
-/** Background-controlling properties — used with element tag overrides. */
+/** Background-controlling properties. Used with element tag overrides. */
 const BG_PROPERTIES = new Set(['background-color', 'background']);
 
 export interface IManualMapper {
@@ -59,14 +59,14 @@ export interface IManualMapper {
 
   /**
    * Records an explicit role assignment from the user via the swatch control.
-   * Always succeeds — the user's choice is the final authority.
+   * Always succeeds. The user's choice is the final authority.
    * The role need not be in ambiguous.candidateRoles; the user may pick any role.
    */
   resolveByGesture(ambiguous: AmbiguousMapping, role: AadmVariableRole): VariableMapping;
 }
 
 /**
- * ManualMapper — click-driven resolution of ambiguous variable mappings.
+ * ManualMapper: click-driven resolution of ambiguous variable mappings.
  *
  * Complements the AutoMapper: takes AmbiguousMapping entries that the
  * automated passes could not resolve and resolves them either by inferring
@@ -80,7 +80,8 @@ export class ManualMapper implements IManualMapper {
   ): VariableMapping | null {
     const property = context.cssProperty.toLowerCase();
     const propertyHints = CSS_PROPERTY_ROLE_HINTS.get(property);
-    if (propertyHints === undefined) return null;
+    if (propertyHints === undefined)
+      return null;
 
     const candidateSet = new Set(ambiguous.candidateRoles);
 
@@ -101,10 +102,12 @@ export class ManualMapper implements IManualMapper {
 
     // General intersection: candidate roles ∩ property hints.
     const intersection = propertyHints.filter((role) => candidateSet.has(role));
-    if (intersection.length !== 1) return null;
+    if (intersection.length !== 1)
+      return null;
 
     const role = intersection[0];
-    if (role === undefined) return null;
+    if (role === undefined)
+      return null;
 
     return {
       siteVariable: ambiguous.siteVariable,

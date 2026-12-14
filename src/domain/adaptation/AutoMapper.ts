@@ -22,7 +22,7 @@ export interface IAutoMapper {
 }
 
 /**
- * AutoMapper — automated variable mapping via two sequential passes.
+ * AutoMapper: Automated variable mapping via two sequential passes.
  *
  * Pass 1 (name heuristics, High confidence):
  *   1a. Query the SharedMappingLibrary for prior approved mappings on other sites.

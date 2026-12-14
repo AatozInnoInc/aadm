@@ -28,11 +28,11 @@ const mapper = new ManualMapper();
 // resolveByInspection — single-intersection → Inferred
 // ---------------------------------------------------------------------------
 
-describe('ManualMapper.resolveByInspection — single intersection', () => {
+describe('ManualMapper.resolveByInspection: single intersection', () => {
   it('resolves a high-lightness neutral on background-color to BgBase', () => {
-    // LuminanceClassifier produces [BgBase, TextPrimary, TextInverse] for a light neutral.
-    // background-color hints: [BgBase, BgElevated, BgSunken, BgOverlay].
-    // Intersection: [BgBase] → Inferred.
+    // LuminanceClassifier produces [BgBase, TextPrimary, TextInverse] for a light neutral. (See classifyCandidates)
+    // background-color hints: [BgBase, BgElevated, BgSunken, BgOverlay]. (See CSS_PROPERTY_ROLE_HINTS)
+    // Intersection: [BgBase] → Inferred. (See resolveByInspection)
     const result = mapper.resolveByInspection(
       ambiguous('--surface', [AadmVariableRole.BgBase, AadmVariableRole.TextPrimary, AadmVariableRole.TextInverse]),
       ctx('background-color'),
@@ -62,6 +62,7 @@ describe('ManualMapper.resolveByInspection — single intersection', () => {
     expect(result!.aadmRole).toBe(AadmVariableRole.TextAccent);
   });
 
+  // TODO_FOR_AGENT: I might expect the caret-color to match the Text. Let's discuss this further.
   it('resolves a caret-color usage to AccentPrimary', () => {
     const result = mapper.resolveByInspection(
       ambiguous('--cursor-color', [AadmVariableRole.AccentPrimary, AadmVariableRole.TextAccent]),
@@ -80,10 +81,10 @@ describe('ManualMapper.resolveByInspection — single intersection', () => {
 });
 
 // ---------------------------------------------------------------------------
-// resolveByInspection — element-tag override
+// resolveByInspection: element-tag override
 // ---------------------------------------------------------------------------
 
-describe('ManualMapper.resolveByInspection — element-tag override', () => {
+describe('ManualMapper.resolveByInspection: element-tag override', () => {
   it('narrows background-color on <input> to BgSunken', () => {
     // Candidates include BgBase, BgElevated, BgSunken, BgOverlay.
     // Element tag "input" overrides to BgSunken.
@@ -106,6 +107,7 @@ describe('ManualMapper.resolveByInspection — element-tag override', () => {
       ctx('background-color', 'textarea'),
     );
     expect(result!.aadmRole).toBe(AadmVariableRole.BgSunken);
+    expect(result!.confidence).toBe(MappingConfidence.Inferred);
   });
 
   it('does not apply element override when BgSunken is not a candidate', () => {
@@ -119,7 +121,6 @@ describe('ManualMapper.resolveByInspection — element-tag override', () => {
     expect(result!.aadmRole).toBe(AadmVariableRole.BgBase);
   });
 
-  // TODO: This test is weird. Let's think about it further and discuss
   it('ignores element override for non-background properties', () => {
     // element-tag override only applies to background-color / background.
     const result = mapper.resolveByInspection(
@@ -132,10 +133,10 @@ describe('ManualMapper.resolveByInspection — element-tag override', () => {
 });
 
 // ---------------------------------------------------------------------------
-// resolveByInspection — multiple or zero intersection → null
+// resolveByInspection: multiple or zero intersection -> null
 // ---------------------------------------------------------------------------
 
-describe('ManualMapper.resolveByInspection — unresolvable by inspection', () => {
+describe('ManualMapper.resolveByInspection: unresolvable by inspection', () => {
   it('returns null when all bg candidates intersect with background-color hints', () => {
     // Ambiguous set is already [BgBase, BgElevated, BgSunken, BgOverlay].
     // Intersection with background-color hints is all 4 → multiple → null.
@@ -192,7 +193,7 @@ describe('ManualMapper.resolveByInspection — unresolvable by inspection', () =
 });
 
 // ---------------------------------------------------------------------------
-// resolveByGesture — always resolves
+// resolveByGesture: always resolves
 // ---------------------------------------------------------------------------
 
 describe('ManualMapper.resolveByGesture', () => {

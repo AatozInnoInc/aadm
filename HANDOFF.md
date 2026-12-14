@@ -267,9 +267,9 @@ Different tasks call for different models. Using a high-reasoning model for mech
 
 | Model | Role | Typical tasks |
 |---|---|---|
-| `claude-opus-4-7` MAX | Design + review | Architecture decisions, DDD modeling, domain layer design, reviewing any proposal that touches bounded contexts or the injection pipeline contract before proceeding |
+| `claude-opus-4-8` MAX | Design + review | Architecture decisions, DDD modeling, domain layer design, reviewing any proposal that touches bounded contexts or the injection pipeline contract before proceeding |
 | `claude-sonnet-4-6` MAX | Implementation | Feature coding, test writing, injection pipeline, content script, popup UI, any coding task that does not involve architectural decisions |
-| `claude-haiku-4-5` | Mechanical work | Refactoring, renaming, documentation edits, boilerplate scaffolding |
+| `claude-haiku-4-5` | Mechanical work | Refactoring, renaming, documentation edits, boilerplate scaffolding, implementing changes from code review |
 
 **Rules:**
 - All agents read `HANDOFF.md` and `docs/ARCHITECTURE.md` fully before writing any code
@@ -297,23 +297,89 @@ This workflow is also documented in `docs/ARCHITECTURE.md`.
 
 ---
 
+## Completed: Project scaffold and domain layer foundation
+
+**Signed off:** 2026-05-09
+
+### What was built
+
+**Scaffold (Gate 1)**
+- `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.js`, `.prettierrc`
+- Vite 6, TypeScript 5, Vitest 3 (happy-dom), ESLint 9 + typescript-eslint strict, Prettier
+- Note: Vite 6 and ESLint 9 are pinned (not `latest`) because the host machine runs Node 20.18.0, which is below the engine requirement of Vite 8 and ESLint 10. Unpin when Node is upgraded.
+
+**MV3 manifest and entry point wiring (Gate 4)**
+- `public/manifest.json` — full MV3 with `storage`, `alarms`, `activeTab` permissions and `<all_urls>` host permissions
+- `public/popup.html` — static popup shell faithful to the provided mockup (`docs/popup_ui_mockup.html`); both states (`data-state="active"` and `data-state="no-theme"`) present; all interactive elements have IDs for `popup.js` to bind
+- `src/background/index.ts`, `src/content/index.ts`, `src/popup/index.ts` — skeleton entry points
+- TODO: Tabler Icons currently loaded from CDN in `popup.html`. Bundle locally before release.
+- TODO: `content.js` is built as an ES module. If shared chunks are introduced, revisit the content script bundling strategy (IIFE or `web_accessible_resources`) in the injection pipeline gate.
+
+**Domain layer — shared primitives**
+- `src/shared/primitives.ts` — branded types `DomainName`, `CSSVariableName`, `Timestamp` with factory functions. All string factory functions accept `string | null | undefined` and check `value == null` explicitly before checking empty, per the null-guarding rule.
+
+**Domain layer — theme bounded context**
+- `ThemeId` (open branded string, replaces the original `ThemeVariant` enum — see locked decisions)
+- `ThemeStatus`, `ThemeDefinition`, `ThemeVariables`, `CSSRuleSet`
+- `ThemeProfile` — aggregate root modelled as a discriminated union; TypeScript enforces which fields are valid in each lifecycle state. All state transitions are factory functions (`createDraftThemeProfile`, `activateThemeProfile`, etc.)
+- `ThemeLibrary` — immutable class; `add()` enforces display name uniqueness at install time; `createWithBuiltins()` seeds Synthwave '84 from the spec. ClassicDark is not yet seeded (open TODO).
+
+**Domain layer — adaptation bounded context**
+- `AadmVariableRole`, `MappingConfidence`, `InferenceSource`, `ProposalStatus`
+- `VariableMapping`, `AmbiguousMapping`, `DOMFingerprint` (value objects)
+- `MappingProposal` — invariant enforced at construction: no variable appears in both confident and ambiguous sets
+- `ISharedMappingLibrary` — minimal read interface consumed by `AutoMapper`
+- `AutoMapper` — Pass 1a (SharedMappingLibrary) → Pass 1b (AliasDictionary) → Pass 2 (LuminanceClassifier). `isSufficientForInjection()` checks all `REQUIRED_ROLES` are covered.
+- `AliasDictionary` — 60+ priority-ordered rules covering shadcn/ui, GitHub Primer, Material Design, Bootstrap
+- `ColorParser` — parses hex, rgb, rgba, hsl, hsla; returns null for var() references and non-color values
+- `LuminanceClassifier` — RGB → HSL zone-based classification; (UNTESTED) suppoed to reliably identifies semantic/accent colors; intentionally conservative for neutral surfaces
+- `ManualMapper` — CSS-property intersection narrows ambiguous candidates to single role (Inferred) or falls through to explicit user assignment (Manual); element-tag override for form inputs
+- `NodeInspectionContext` — value object carrying CSS property and element tag from content script
+- `SharedMappingLibrary` — immutable entity; `contribute()` adds approved mappings; `fromEntries()` for repository round-trip
+- `ISharedMappingLibraryRepository` — domain interface for persistence (infrastructure implementation is the next slice)
+
+### Decisions made
+
+| Decision | Detail |
+|---|---|
+| `ThemeVariant` enum removed | Replaced by open `ThemeId` branded string. Closed enum was incompatible with marketplace theme imports. See locked decisions above. |
+| `ThemeProfile` discriminated union | TypeScript enforces field availability per lifecycle state. Avoids optional fields and runtime guards. |
+| `DisabledThemeProfile` carries stylesheet | Disabled is only reachable from Active/Stale/PendingApproval, so the prior stylesheet is always present. Re-enabling is instant. |
+| `BorderSubtle` not reachable via luminance alone | Luminance classifier returns two border candidates for any border-like color. `BorderSubtle` can only be assigned via alias dictionary or ManualMapper. This is correct — hairlines are not distinguishable from standard borders by colour value without structural context. |
+| `REQUIRED_ROLES` excludes `AccentGlow` | Glow is opt-in per theme; it is not required for the pipeline to be considered sufficient. |
+
+---
+
 ## Prompt for Next Agent
 
-**Assigned work:** Project scaffold and domain layer foundation.
+**Assigned work:** Infrastructure layer and injection pipeline.
 
-Set up the project structure and implement the domain layer with full test coverage before touching any browser API or content script code.
+The domain layer is complete and fully tested. The next slice wires the domain layer to browser APIs and implements the actual injection pipeline in the content script.
+
+Read `HANDOFF.md` and `docs/ARCHITECTURE.md` fully before writing any code. Pay particular attention to the Performance Contract section — the injection path must never block the main thread.
 
 Specific tasks in order:
 
-1. Initialise the Vite + TypeScript + MV3 project scaffold per the structure in "Expected Project Structure" above
-2. Configure ESLint, Prettier, and the test runner (Vitest recommended)
-3. Implement all domain entities and value objects: `ThemeProfile`, `MappingProposal`, `VariableMapping`, `AmbiguousMapping`, `DOMFingerprint`, `ThemeId`, `MappingConfidence`, `AadmVariableRole`, `ThemeStatus`, `ProposalStatus`
-4. Implement the `VariableMapper` — `AutoMapper` (name pass + luminance pass) and `ManualMapper` (click-driven resolution)
-5. Write unit tests covering the full `VariableMapper` preservation contract listed in `docs/ARCHITECTURE.md`
-6. Implement the `SharedMappingLibrary` entity and its repository interface
-7. Do not implement storage, browser APIs, or content scripts in this slice
+1. Implement the infrastructure layer:
+   - `ThemeProfileRepository` — `chrome.storage.local` read/write for `ThemeProfile` records, keyed by `DomainName`
+   - `SharedMappingLibraryRepository` — `chrome.storage.local` read/write for `SharedMappingLibrary`, implementing `ISharedMappingLibraryRepository`
+   - `Logger` service — structured logging throughout; no direct `console.log` calls anywhere else in the codebase
+   - Unit-test repositories using a mocked `chrome.storage` (do not use a real browser environment for these tests)
 
-When complete, update this document with what was built and any decisions made, then write the prompt for the next agent covering the injection pipeline and content script.
+2. Implement the injection pipeline in `src/content/index.ts`:
+   - On `document_start`: check storage for a cached `ThemeProfile` for the current domain. If Active and fingerprint is valid, inject the `CSSRuleSet` immediately and exit. If active and fingerprint is NOT valid, STILL INJECT THE SHEET. The reason for this is the NEW THEME we generate may be WORSE than the OLD THEME we have, therefore, we want the user to be able to VISUALLY COMPARE IN REAL TIME between the OLD and NEW theme
+   - If no cached profile or fingerprint is stale: run the Tier A/B/C pipeline asynchronously (do not block rendering)
+   - Tier A: read CSS custom properties from `getComputedStyle(document.documentElement)`, run `AutoMapper`, check `isSufficientForInjection`
+   - Tier B: scan `document.styleSheets` for variables outside `:root` if Tier A was insufficient
+   - Tier C: apply heuristic selector rules on semantic elements if gaps remain
+   - Compose a `MappingProposal` from whichever tiers ran and apply it as a preview stylesheet
+
+3. Implement `FingerprintService` — computes a `DOMFingerprint` from root CSS variable names, top-N selector strings, and semantic element counts
+
+4. Wire message passing between content script and service worker (`src/background/index.ts`) for: proposal report, approval, and rejection commands
+
+5. Do not implement the popup UI, node picker session, or alarm-based auto-update in this slice
+
+When complete, update this document with what was built and any decisions made, then write the prompt for the next agent covering the popup UI and approval flow.
 
 **Signed off:** — (pending)
-****
