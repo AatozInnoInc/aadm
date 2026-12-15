@@ -1,0 +1,555 @@
+{
+  "corpus": "seed-v2",
+  "description": "Root custom properties of three public design systems, light and dark themes. Same 49 variables and labels in each mode.",
+  "labels": {
+    "approvedBy": "Noah",
+    "approvedOn": "2026-12-14",
+    "noRole": "none means the variable should map to no AADM role, so leaving it ambiguous is correct"
+  },
+  "sites": [
+    {
+      "id": "primer-light",
+      "designSystem": "primer",
+      "displayName": "GitHub Primer",
+      "mode": "light",
+      "source": "primer/primitives at e484b61",
+      "variables": [
+        {
+          "variable": "--bgColor-default",
+          "value": "#ffffff",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--bgColor-muted",
+          "value": "#f6f8fa",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--bgColor-inset",
+          "value": "#f6f8fa",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--bgColor-accent-emphasis",
+          "value": "#0969da",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--bgColor-emphasis",
+          "value": "#25292e",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--fgColor-default",
+          "value": "#1f2328",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--fgColor-muted",
+          "value": "#59636e",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--fgColor-onEmphasis",
+          "value": "#ffffff",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--fgColor-link",
+          "value": "#0969da",
+          "expectedRole": "text-accent"
+        },
+        {
+          "variable": "--fgColor-accent",
+          "value": "#0969da",
+          "expectedRole": "text-accent"
+        },
+        {
+          "variable": "--fgColor-success",
+          "value": "#1a7f37",
+          "expectedRole": "success"
+        },
+        {
+          "variable": "--fgColor-attention",
+          "value": "#9a6700",
+          "expectedRole": "warning"
+        },
+        {
+          "variable": "--fgColor-danger",
+          "value": "#d1242f",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--borderColor-default",
+          "value": "#d1d9e0",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--borderColor-muted",
+          "value": "#d1d9e0b3",
+          "expectedRole": "border-subtle"
+        }
+      ]
+    },
+    {
+      "id": "shadcn-light",
+      "designSystem": "shadcn",
+      "displayName": "shadcn (neutral theme)",
+      "mode": "light",
+      "source": "shadcn-ui/ui at c666d3c (apps/v4/registry/themes.ts)",
+      "variables": [
+        {
+          "variable": "--background",
+          "value": "oklch(1 0 0)",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--foreground",
+          "value": "oklch(0.145 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--card",
+          "value": "oklch(1 0 0)",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--card-foreground",
+          "value": "oklch(0.145 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--popover",
+          "value": "oklch(1 0 0)",
+          "expectedRole": "bg-overlay"
+        },
+        {
+          "variable": "--popover-foreground",
+          "value": "oklch(0.145 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--primary",
+          "value": "oklch(0.205 0 0)",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--primary-foreground",
+          "value": "oklch(0.985 0 0)",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--secondary",
+          "value": "oklch(0.97 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--muted",
+          "value": "oklch(0.97 0 0)",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--muted-foreground",
+          "value": "oklch(0.556 0 0)",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--accent",
+          "value": "oklch(0.97 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--accent-foreground",
+          "value": "oklch(0.205 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--destructive",
+          "value": "oklch(0.577 0.245 27.325)",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--border",
+          "value": "oklch(0.922 0 0)",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--input",
+          "value": "oklch(0.922 0 0)",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--ring",
+          "value": "oklch(0.708 0 0)",
+          "expectedRole": "accent-primary"
+        }
+      ]
+    },
+    {
+      "id": "material-light",
+      "designSystem": "material",
+      "displayName": "Material 3",
+      "mode": "light",
+      "source": "material-components/material-web at cb209f3 (Material 3 tokens 34.0.21)",
+      "variables": [
+        {
+          "variable": "--md-sys-color-background",
+          "value": "#fef7ff",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--md-sys-color-on-background",
+          "value": "#1d1b20",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--md-sys-color-surface",
+          "value": "#fef7ff",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--md-sys-color-on-surface",
+          "value": "#1d1b20",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--md-sys-color-surface-container",
+          "value": "#f3edf7",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--md-sys-color-surface-container-high",
+          "value": "#ece6f0",
+          "expectedRole": "bg-overlay"
+        },
+        {
+          "variable": "--md-sys-color-surface-container-highest",
+          "value": "#e6e0e9",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--md-sys-color-on-surface-variant",
+          "value": "#49454f",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--md-sys-color-primary",
+          "value": "#6750a4",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--md-sys-color-on-primary",
+          "value": "#ffffff",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--md-sys-color-primary-container",
+          "value": "#eaddff",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-on-primary-container",
+          "value": "#4f378b",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-error",
+          "value": "#b3261e",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--md-sys-color-on-error",
+          "value": "#ffffff",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-outline",
+          "value": "#79747e",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--md-sys-color-outline-variant",
+          "value": "#cac4d0",
+          "expectedRole": "border-subtle"
+        },
+        {
+          "variable": "--md-sys-color-inverse-surface",
+          "value": "#322f35",
+          "expectedRole": "none"
+        }
+      ]
+    },
+    {
+      "id": "primer-dark",
+      "designSystem": "primer",
+      "displayName": "GitHub Primer",
+      "mode": "dark",
+      "source": "primer/primitives at e484b61",
+      "variables": [
+        {
+          "variable": "--bgColor-default",
+          "value": "#0d1117",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--bgColor-muted",
+          "value": "#151b23",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--bgColor-inset",
+          "value": "#010409",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--bgColor-accent-emphasis",
+          "value": "#1f6feb",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--bgColor-emphasis",
+          "value": "#3d444d",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--fgColor-default",
+          "value": "#f0f6fc",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--fgColor-muted",
+          "value": "#9198a1",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--fgColor-onEmphasis",
+          "value": "#ffffff",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--fgColor-link",
+          "value": "#4493f8",
+          "expectedRole": "text-accent"
+        },
+        {
+          "variable": "--fgColor-accent",
+          "value": "#4493f8",
+          "expectedRole": "text-accent"
+        },
+        {
+          "variable": "--fgColor-success",
+          "value": "#3fb950",
+          "expectedRole": "success"
+        },
+        {
+          "variable": "--fgColor-attention",
+          "value": "#d29922",
+          "expectedRole": "warning"
+        },
+        {
+          "variable": "--fgColor-danger",
+          "value": "#f85149",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--borderColor-default",
+          "value": "#3d444d",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--borderColor-muted",
+          "value": "#3d444db3",
+          "expectedRole": "border-subtle"
+        }
+      ]
+    },
+    {
+      "id": "shadcn-dark",
+      "designSystem": "shadcn",
+      "displayName": "shadcn (neutral theme)",
+      "mode": "dark",
+      "source": "shadcn-ui/ui at c666d3c (apps/v4/registry/themes.ts)",
+      "variables": [
+        {
+          "variable": "--background",
+          "value": "oklch(0.145 0 0)",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--foreground",
+          "value": "oklch(0.985 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--card",
+          "value": "oklch(0.205 0 0)",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--card-foreground",
+          "value": "oklch(0.985 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--popover",
+          "value": "oklch(0.205 0 0)",
+          "expectedRole": "bg-overlay"
+        },
+        {
+          "variable": "--popover-foreground",
+          "value": "oklch(0.985 0 0)",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--primary",
+          "value": "oklch(0.922 0 0)",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--primary-foreground",
+          "value": "oklch(0.205 0 0)",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--secondary",
+          "value": "oklch(0.269 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--muted",
+          "value": "oklch(0.269 0 0)",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--muted-foreground",
+          "value": "oklch(0.708 0 0)",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--accent",
+          "value": "oklch(0.269 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--accent-foreground",
+          "value": "oklch(0.985 0 0)",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--destructive",
+          "value": "oklch(0.704 0.191 22.216)",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--border",
+          "value": "oklch(1 0 0 / 10%)",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--input",
+          "value": "oklch(1 0 0 / 15%)",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--ring",
+          "value": "oklch(0.556 0 0)",
+          "expectedRole": "accent-primary"
+        }
+      ]
+    },
+    {
+      "id": "material-dark",
+      "designSystem": "material",
+      "displayName": "Material 3",
+      "mode": "dark",
+      "source": "material-components/material-web at cb209f3 (Material 3 tokens 34.0.21)",
+      "variables": [
+        {
+          "variable": "--md-sys-color-background",
+          "value": "#141218",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--md-sys-color-on-background",
+          "value": "#e6e0e9",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--md-sys-color-surface",
+          "value": "#141218",
+          "expectedRole": "bg-base"
+        },
+        {
+          "variable": "--md-sys-color-on-surface",
+          "value": "#e6e0e9",
+          "expectedRole": "text-primary"
+        },
+        {
+          "variable": "--md-sys-color-surface-container",
+          "value": "#211f26",
+          "expectedRole": "bg-elevated"
+        },
+        {
+          "variable": "--md-sys-color-surface-container-high",
+          "value": "#2b2930",
+          "expectedRole": "bg-overlay"
+        },
+        {
+          "variable": "--md-sys-color-surface-container-highest",
+          "value": "#36343b",
+          "expectedRole": "bg-sunken"
+        },
+        {
+          "variable": "--md-sys-color-on-surface-variant",
+          "value": "#cac4d0",
+          "expectedRole": "text-secondary"
+        },
+        {
+          "variable": "--md-sys-color-primary",
+          "value": "#d0bcff",
+          "expectedRole": "accent-primary"
+        },
+        {
+          "variable": "--md-sys-color-on-primary",
+          "value": "#381e72",
+          "expectedRole": "text-inverse"
+        },
+        {
+          "variable": "--md-sys-color-primary-container",
+          "value": "#4f378b",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-on-primary-container",
+          "value": "#eaddff",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-error",
+          "value": "#f2b8b5",
+          "expectedRole": "error"
+        },
+        {
+          "variable": "--md-sys-color-on-error",
+          "value": "#601410",
+          "expectedRole": "none"
+        },
+        {
+          "variable": "--md-sys-color-outline",
+          "value": "#938f99",
+          "expectedRole": "border-default"
+        },
+        {
+          "variable": "--md-sys-color-outline-variant",
+          "value": "#49454f",
+          "expectedRole": "border-subtle"
+        },
+        {
+          "variable": "--md-sys-color-inverse-surface",
+          "value": "#e6e0e9",
+          "expectedRole": "none"
+        }
+      ]
+    }
+  ]
+}

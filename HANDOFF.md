@@ -350,6 +350,37 @@ This workflow is also documented in `docs/ARCHITECTURE.md`.
 
 ---
 
+## Completed: Verifier Phase 1 slice
+
+This slice sits beside the agent workflow. It does not change the domain layer or the prompt for the next agent below.
+
+### What was built
+
+- `src/verification/core`: a reusable verifier with no AADM imports (enforced by an ESLint `no-restricted-imports` rule). It holds specimens, observations, comparators, divergence fingerprints, clusters, the baseline gate and a report.
+- `src/verification/aadm`: the adapter. It runs the real `AutoMapper` on each corpus site and reports checkpoints C1 (library), C2 (alias), C3 (luminance), C4 (ambiguous, with the guess check), C5 (Tier A stop decision against the High-only rule) and C6 (Synthwave '84 contrast, and text painted so it cannot be read).
+- `verification/corpus/seed-v2.json`: 98 specimens from GitHub Primer, shadcn and Material 3, light and dark, with labels approved by Noah on 2026-12-14.
+- `verification/baseline.json` and `verification/report.md`: the accepted clusters at 889b9a9. 58 of 98 specimens match, 3 of 16 pass the guess check, 33 clusters in all.
+- `SeedCorpusGate.test.ts` runs in `npm test` and fails when a cluster is new or larger, or when a pass count falls. `npm run verify:baseline` records an improvement.
+- `fast-check` as a dev dependency, used for property tests in the verifier core.
+- `.github/workflows/ci.yml`: typecheck, lint of `src/verification` and tests on every pull request. The rest of `src` had 41 lint errors before this slice, so it is not linted in CI yet.
+
+### Decisions made
+
+| Decision | Detail |
+|---|---|
+| Divergence fingerprint | Named so to keep it apart from `DOMFingerprint`. It holds only the checkpoint and roles, never a site, variable or value. |
+| C1 is found by asking the library | Library and alias hits both record `InferenceSource.NameMatch`, so the adapter asks the library whether it knows the name. No domain code changed. |
+| Sufficiency follows the docs | C5 expects High confidence only. `isSufficientForInjection` still accepts Medium, which the C5 unit tests show. No corpus site covers every required role yet, so the baseline holds no C5 cluster. |
+| Mapping bugs stay in the baseline | The alias, parser and classifier problems the corpus found are recorded as clusters, to be fixed one cluster per pull request. |
+
+### Verification work queue
+
+Open clusters are listed largest first in `verification/report.md`. An agent picking one up should reproduce it with the sample specimen, fix it, add a regression test, run `npm run verify:baseline`, and show in the pull request that the target cluster shrank and no other cluster grew.
+
+**Signed off:** 2026-12-15 (verifier Phase 1 slice)
+
+---
+
 ## Prompt for Next Agent
 
 **Assigned work:** Infrastructure layer and injection pipeline.
