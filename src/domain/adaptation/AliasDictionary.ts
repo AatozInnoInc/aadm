@@ -9,14 +9,58 @@ interface AliasRule {
 
 /**
  * Term helpers used below:
- *   has(a)         — name contains substring a
- *   all(a, b, …)   — name contains every listed substring
+ *   has(a, b, …)   — name contains every listed substring
+ *   words(a, b, …) — name has every listed term as a whole word
  *   exact(a)       — name equals a exactly
+ *   onFill(a)      — text drawn on the solid fill named a
  */
 const has =
   (...terms: string[]) =>
   (name: string) =>
     terms.every((t) => name.includes(t));
+
+/**
+ * Splits a normalized name into its words, so "md-sys-color-on-primary"
+ * gives md, sys, color, on, primary.
+ */
+const wordsOf = (name: string): readonly string[] => name.split(/[-_]/);
+
+/**
+ * Matches whole words only. Short terms such as "on" must use this rather
+ * than has(), because has('on') also matches "container", "button" and
+ * "font".
+ */
+const words =
+  (...terms: string[]) =>
+  (name: string) => {
+    const nameWords = wordsOf(name);
+    return terms.every((t) => nameWords.includes(t));
+  };
+
+/**
+ * A tonal container is a pale tint of a colour (Material's
+ * "primary-container"). It takes no AADM role, and neither does the text
+ * drawn on it.
+ */
+const isTonalContainer = words('container');
+
+/**
+ * Text drawn on a solid fill ("on-primary"), which is inverse text. Text on
+ * a tonal container ("on-primary-container") sits on a pale tint, so it is
+ * excluded.
+ */
+const onFill =
+  (fill: string) =>
+  (name: string) =>
+    words('on', fill)(name) && !isTonalContainer(name);
+
+/**
+ * Material's sys colour for a fill, excluding its tonal container.
+ */
+const materialFill =
+  (fill: string) =>
+  (name: string) =>
+    has('sys', 'color', fill)(name) && !isTonalContainer(name);
 
 /**
  * name equals a exactly
@@ -99,8 +143,8 @@ const RULES: ReadonlyArray<AliasRule> = [
 
   // ----- TextInverse -----
   { test: has('text', 'inverse'), role: AadmVariableRole.TextInverse },
-  { test: has('on', 'primary'), role: AadmVariableRole.TextInverse },
-  { test: has('on', 'accent'), role: AadmVariableRole.TextInverse },
+  { test: onFill('primary'), role: AadmVariableRole.TextInverse },
+  { test: onFill('accent'), role: AadmVariableRole.TextInverse },
   { test: has('primary', 'foreground'), role: AadmVariableRole.TextInverse },
 
   // ----- BorderSubtle -----
@@ -119,7 +163,7 @@ const RULES: ReadonlyArray<AliasRule> = [
   { test: has('accent', 'emphasis'), role: AadmVariableRole.AccentPrimary },
   { test: has('focus', 'ring'), role: AadmVariableRole.AccentPrimary },
   { test: exact('ring'), role: AadmVariableRole.AccentPrimary },
-  { test: has('sys', 'color', 'primary'), role: AadmVariableRole.AccentPrimary },
+  { test: materialFill('primary'), role: AadmVariableRole.AccentPrimary },
 
   // ----- AccentGlow -----
   { test: has('glow'), role: AadmVariableRole.AccentGlow },
