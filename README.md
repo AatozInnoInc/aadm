@@ -44,6 +44,27 @@ The combined result is shown as a preview. You approve it, and it is cached for 
 
 ---
 
+## Try a theme now (live preview)
+
+The extension is not built yet, but its mapping can already repaint a real page. The preview reads the page's root CSS variables (Tier A), maps them with the `AutoMapper`, and writes Synthwave '84 colours back in the shape the site uses (hex, `rgb()`, `hsl()`, or bare channels such as `48 33% 97%`).
+
+```bash
+npm ci
+npm run build:preview
+```
+
+Then on any site, open DevTools, go to Console, paste the contents of `dist-preview/aadm-preview.js` and press Enter. Chrome asks you to type `allow pasting` the first time. The console shows what was repainted and why the rest was skipped.
+
+- Run the same script again, or `aadmPreview.off()`, to take the theme off.
+- `aadmPreview.run({ includeMedium: false })` repaints name matches only, leaving luminance guesses alone.
+- `copy(aadmPreview.specimen())` copies the page's variables as JSON, for adding the site to the verifier corpus.
+
+`dist-preview/bookmarklet.txt` holds the same script as a bookmark URL. Some sites' security policy blocks bookmarklets; the console route always works.
+
+The preview covers Tier A only: variables declared on elements below the root, and hardcoded colours, keep the site's colours.
+
+---
+
 ## Installation
 
 Chrome Web Store listing coming at v1 release. For local development, see [CONTRIBUTING.md](./CONTRIBUTING.md).

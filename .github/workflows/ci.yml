@@ -17,6 +17,6 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       # The rest of src has lint errors from before this workflow existed, so
-      # only the verifier is linted until those are cleaned up.
-      - run: npx eslint src/verification
+      # only the verifier and the live preview are linted until those are cleaned up.
+      - run: npx eslint src/verification src/preview
       - run: npm test
