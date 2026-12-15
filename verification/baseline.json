@@ -1,7 +1,7 @@
 {
   "corpus": "seed-v2",
   "matchRate": {
-    "passed": 58,
+    "passed": 62,
     "checked": 98
   },
   "guessCheck": {
@@ -14,7 +14,6 @@
     "C2|expected=none|actual=bg-elevated": 2,
     "C2|expected=none|actual=error": 2,
     "C2|expected=none|actual=text-accent": 2,
-    "C2|expected=none|actual=text-inverse": 4,
     "C2|expected=text-primary|actual=bg-base": 2,
     "C2|expected=text-secondary|actual=bg-elevated": 2,
     "C3-guesses|expected=bg-base|guesses=accent-primary+text-accent": 1,

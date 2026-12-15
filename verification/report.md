@@ -2,23 +2,22 @@
 
 Corpus: seed-v2
 
-- Outcome match rate: 58 of 98
+- Outcome match rate: 62 of 98
 - Guess check: 3 of 16
-- Clusters: 33, covering 62 divergences
+- Clusters: 32, covering 58 divergences
 
 ## Match rate by checkpoint
 
 | Checkpoint | Matched |
 |---|---|
-| C2 | 52 of 70 |
-| C4 | 6 of 28 |
+| C2 | 52 of 66 |
+| C4 | 10 of 32 |
 
 ## Clusters, largest first
 
 | Fingerprint | Count | Sample |
 |---|---|---|
 | `C4\|expected=text-primary\|actual=ambiguous` | 6 | shadcn-light:--card-foreground |
-| `C2\|expected=none\|actual=text-inverse` | 4 | material-light:--md-sys-color-primary-container |
 | `C4\|expected=bg-elevated\|actual=ambiguous` | 4 | primer-light:--bgColor-muted |
 | `C4\|expected=bg-sunken\|actual=ambiguous` | 4 | primer-light:--bgColor-inset |
 | `C2\|expected=border-default\|actual=bg-sunken` | 2 | shadcn-light:--input |
