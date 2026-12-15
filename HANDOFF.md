@@ -381,6 +381,31 @@ Open clusters are listed largest first in `verification/report.md`. An agent pic
 
 ---
 
+## Completed: Live theme preview
+
+This slice sits beside the agent workflow. It does not change the domain layer or the prompt for the next agent below.
+
+### What was built
+
+- `src/preview`: a DevTools-pasteable script (`npm run build:preview` writes `dist-preview/aadm-preview.js` and `bookmarklet.txt`) that runs the first-visit path on a live page without storage or approval: Tier A read, `AutoMapper`, a `ThemeOverridePlan`, and a constructed stylesheet with `!important` overrides on `:root`.
+- `ColorFormat`: detects how a site writes a colour (hex, `rgb()`, `hsl()`, bare HSL channels, bare RGB channels, `oklch()` and similar) and writes the theme colour back in that shape, alpha kept. This is the preservation contract named in the roadmap. A fast-check property test round-trips every shape.
+- `RootVariableReader`: names from the computed style plus every readable rule whose selector matches the root (so `.dark` and `[data-theme]` count), values from the computed style.
+- `ThemeOverridePlan`: every site variable lands in `overrides` or in `skipped` with a reason (no role, low confidence, not a colour, theme has no colour).
+
+### Decisions made
+
+| Decision | Detail |
+|---|---|
+| Normalise before mapping | Values are rewritten into hex or legacy comma syntax before `AutoMapper` sees them, because `ColorParser` reads neither `rgb(1 2 3)` nor bare channels. `ColorParser` itself is unchanged; this gap could become a verifier cluster. |
+| Constructed stylesheet | `adoptedStyleSheets` is not blocked by a page's `style-src` policy the way an inline `<style>` can be. Falls back to root inline style. |
+| Console output, no Logger | The console is this tool's only interface, and no `Logger` service exists yet. |
+| Medium included by default | Luminance guesses are repainted unless `includeMedium: false`, so a user sees the whole proposal. |
+| Not the content script | The real pipeline (storage, Tiers B and C, approval) stays with the next agent; this script reuses only the domain layer. |
+
+**Signed off:** 2026-12-15 (live theme preview)
+
+---
+
 ## Prompt for Next Agent
 
 **Assigned work:** Infrastructure layer and injection pipeline.
